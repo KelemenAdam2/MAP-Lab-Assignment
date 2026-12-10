@@ -256,6 +256,17 @@ class TypeCheckerTest {
     }
 
     @Test
+    void illTypedExamplesAreRejected() {
+        var illTyped = List.of(
+                Examples.EX12, Examples.EX13, Examples.EX14, Examples.EX15,
+                Examples.EX16, Examples.EX17, Examples.EX18
+        );
+        for (IStmt program : illTyped) {
+            assertThrows(TypeCheckException.class, () -> program.typecheck(emptyEnv()));
+        }
+    }
+
+    @Test
     void anErrorInABranchThatIsNeverExecutedIsFound() {
         IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()),
                 new IfStmt(new RelationalExp(RelOp.LT, new VarExp("v"),

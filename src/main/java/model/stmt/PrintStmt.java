@@ -22,7 +22,7 @@ public record PrintStmt(IExp exp) implements IStmt { // S4
 
     public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv)
             throws MyException {
-        exp.typecheck(typeEnv.copy());
+        exp.typecheck(typeEnv);
         return typeEnv;
     }
 

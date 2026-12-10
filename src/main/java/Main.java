@@ -13,18 +13,10 @@ import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
-        List<IStmt> programs = List.of(Examples.EX1, Examples.EX2, Examples.EX3, Examples.EX4, Examples.EX5, Examples.EX6, Examples.EX7, Examples.EX8, Examples.EX9, Examples.EX10, Examples.EX11);
+        List<IStmt> programs = List.of(Examples.EX1, Examples.EX2, Examples.EX3, Examples.EX4, Examples.EX5, Examples.EX6, Examples.EX7, Examples.EX8, Examples.EX9, Examples.EX10, Examples.EX11,
+                Examples.EX12, Examples.EX13, Examples.EX14, Examples.EX15, Examples.EX16, Examples.EX17, Examples.EX18);
         TextMenu menu = new TextMenu();
         menu.addCommand(new ExitCommand("0", "exit"));
-        for (int i = 0; i < programs.size(); i++) {
-            IStmt program = programs.get(i);
-            var repo = new Repository(PrgState.of(program), "log" + (i + 1) + ".txt");
-            var controller = new Controller(repo, true);
-            menu.addCommand(new RunExampleCommand(String.valueOf(i + 1),
-                    program.toString(), controller));
-        }
-        menu.show();
-
         for (int i = 0; i < programs.size(); i++) {
             IStmt program = programs.get(i);
             try {
@@ -38,6 +30,7 @@ public class Main {
             menu.addCommand(new RunExampleCommand(String.valueOf(i + 1),
                     program.toString(), new Controller(repo, true)));
         }
+        menu.show();
 
     }
 }
