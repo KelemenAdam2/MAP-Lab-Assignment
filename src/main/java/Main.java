@@ -1,5 +1,7 @@
 import controller.Controller;
+import exceptions.MyException;
 import model.PrgState;
+import model.adt.MyDictionary;
 import model.stmt.IStmt;
 import repository.Repository;
 import view.Examples;
@@ -22,6 +24,20 @@ public class Main {
                     program.toString(), controller));
         }
         menu.show();
+
+        for (int i = 0; i < programs.size(); i++) {
+            IStmt program = programs.get(i);
+            try {
+                program.typecheck(new MyDictionary<>()); // the static check
+            } catch (MyException e) {
+                System.out.println("Example " + (i + 1) + " rejected by the type checker: "
+                        + e.getMessage());
+                continue; // not executed
+            }
+            var repo = new Repository(PrgState.of(program), "log" + (i + 1) + ".txt");
+            menu.addCommand(new RunExampleCommand(String.valueOf(i + 1),
+                    program.toString(), new Controller(repo, true)));
+        }
 
     }
 }

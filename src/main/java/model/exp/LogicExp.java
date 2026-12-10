@@ -2,11 +2,14 @@ package model.exp;
 
 import exceptions.ExpressionException;
 import exceptions.MyException;
+import exceptions.TypeCheckException;
 import model.adt.IDictionary;
 import model.adt.IHeap;
+import model.type.BoolType;
+import model.type.IType;
+import model.type.IntType;
 import model.value.BoolValue;
 import model.value.IValue;
-import model.value.IntValue;
 
 public record LogicExp(LogicOp op, IExp left, IExp right) implements IExp {
 
@@ -20,6 +23,16 @@ public record LogicExp(LogicOp op, IExp left, IExp right) implements IExp {
             case AND -> new BoolValue(b1 && b2);
             case OR -> new BoolValue(b1 || b2);
         };
+    }
+
+    public IType typecheck(IDictionary<String, IType> typeEnv) throws MyException {
+        IType t1 = left.typecheck(typeEnv);
+        IType t2 = right.typecheck(typeEnv);
+        if (!t1.equals(new BoolType()))
+            throw new TypeCheckException("first operand of " + this + " is not an boolean");
+        if (!t2.equals(new BoolType()))
+            throw new TypeCheckException("second operand of " + this + " is not an boolean");
+        return new BoolType();
     }
 
     @Override

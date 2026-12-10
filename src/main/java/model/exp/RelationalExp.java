@@ -2,8 +2,12 @@ package model.exp;
 
 import exceptions.ExpressionException;
 import exceptions.MyException;
+import exceptions.TypeCheckException;
 import model.adt.IDictionary;
 import model.adt.IHeap;
+import model.type.BoolType;
+import model.type.IType;
+import model.type.IntType;
 import model.value.BoolValue;
 import model.value.IValue;
 import model.value.IntValue;
@@ -24,6 +28,17 @@ public record RelationalExp(RelOp op, IExp left, IExp right) implements IExp {
             case GE -> n1 >= n2;
         });
     }
+
+    public IType typecheck(IDictionary<String, IType> typeEnv) throws MyException {
+        IType t1 = left.typecheck(typeEnv);
+        IType t2 = right.typecheck(typeEnv);
+        if (!t1.equals(new IntType()))
+            throw new TypeCheckException("first operand of " + this + " is not an integer");
+        if (!t2.equals(new IntType()))
+            throw new TypeCheckException("second operand of " + this + " is not an integer");
+        return new BoolType();
+    }
+
     @Override
     public String toString() { return "(" + left + " " + op + " " + right + ")"; }
 }

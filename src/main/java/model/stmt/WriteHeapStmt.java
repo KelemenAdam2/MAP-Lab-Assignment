@@ -2,8 +2,12 @@ package model.stmt;
 
 import exceptions.MyException;
 import exceptions.StatementException;
+import exceptions.TypeCheckException;
 import model.PrgState;
+import model.adt.IDictionary;
 import model.exp.IExp;
+import model.type.IType;
+import model.type.RefType;
 import model.value.IValue;
 import model.value.RefValue;
 
@@ -27,5 +31,18 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt { // S12
         heap.update(ref.address(), value);
         return Optional.empty();
     }
+
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv)
+            throws MyException {
+        if (!typeEnv.isDefined(varName))
+            throw new TypeCheckException("write heap: variable " + varName + " is not declared");
+        IType typeVar = typeEnv.lookup(varName);
+        IType typeExp = exp.typecheck(typeEnv);
+        if (!typeVar.equals(new RefType(typeExp)))
+            throw new TypeCheckException("write heap: the variable has type " + typeVar
+                    + ", the expression has type " + typeExp);
+        return typeEnv;
+    }
+
     @Override public String toString() { return "wH(" + varName + ", " + exp + ")"; }
 }

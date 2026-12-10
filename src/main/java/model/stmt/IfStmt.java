@@ -2,8 +2,12 @@ package model.stmt;
 
 import exceptions.MyException;
 import exceptions.StatementException;
+import exceptions.TypeCheckException;
 import model.PrgState;
+import model.adt.IDictionary;
 import model.exp.IExp;
+import model.type.BoolType;
+import model.type.IType;
 import model.value.BoolValue;
 import model.value.IValue;
 
@@ -22,5 +26,15 @@ public record IfStmt(IExp cond, IStmt thenS, IStmt elseS) implements IStmt{// S5
             state.getExeStack().push(elseS);
         return Optional.empty();
     }
+
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv)
+            throws MyException {
+        if (!cond.typecheck(typeEnv).equals(new BoolType()))
+            throw new TypeCheckException("the condition of " + this + " is not a boolean");
+        thenS.typecheck(typeEnv.copy());
+        elseS.typecheck(typeEnv.copy());
+        return typeEnv;
+    }
+
     @Override public String toString() { return "if " + cond + " then " + thenS + " else " + elseS; }
 }

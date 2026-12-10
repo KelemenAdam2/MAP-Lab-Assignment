@@ -2,8 +2,11 @@ package model.stmt;
 
 import exceptions.MyException;
 import exceptions.StatementException;
+import exceptions.TypeCheckException;
 import model.PrgState;
+import model.adt.IDictionary;
 import model.exp.IExp;
+import model.type.IType;
 import model.value.IValue;
 
 import java.util.Optional;
@@ -22,5 +25,18 @@ public record AssignStmt(String id, IExp exp) implements IStmt { // S2
         symTable.update(id, val);
         return Optional.empty();
     }
+
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv)
+            throws MyException {
+        if (!typeEnv.isDefined(id))
+            throw new TypeCheckException("variable " + id + " is not declared");
+        IType typeVar = typeEnv.lookup(id);
+        IType typeExp = exp.typecheck(typeEnv);
+        if (!typeVar.equals(typeExp))
+            throw new TypeCheckException("assignment " + this + ": the variable has type "
+                    + typeVar + ", the expression has type " + typeExp);
+        return typeEnv;
+    }
+
     @Override public String toString() { return id + " = " + exp; }
 }
