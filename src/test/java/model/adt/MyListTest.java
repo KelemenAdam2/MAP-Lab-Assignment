@@ -4,6 +4,8 @@ import exceptions.ADTException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class MyListTest {
@@ -45,5 +47,12 @@ class MyListTest {
     @Test
     void getWithIndexOutOfBoundsThrows() {
         assertThrows(ADTException.class, () -> list.get(0));
+    }
+
+    @Test
+    void toListReturnsElementsInOrder() {
+        list.add("a");
+        list.add("b");
+        assertEquals(List.of("a", "b"), list.toList());
     }
 }

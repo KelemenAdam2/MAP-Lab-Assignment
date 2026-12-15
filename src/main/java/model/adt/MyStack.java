@@ -3,6 +3,7 @@ package model.adt;
 import exceptions.ADTException;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
@@ -18,5 +19,5 @@ public class MyStack<T> implements IStack<T> {
 
     @Override public synchronized boolean isEmpty() { return stack.isEmpty(); }
     @Override public synchronized String toString() { return stack.toString(); }
-    @Override public synchronized List<T> toList() { return List.copyOf(stack); }
+    @Override public synchronized List<T> toList() {return new ArrayList<>(stack);}
 }

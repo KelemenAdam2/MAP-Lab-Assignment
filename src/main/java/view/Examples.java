@@ -1,6 +1,5 @@
 package view;
 
-import com.sun.jdi.Value;
 import model.exp.*;
 import model.stmt.*;
 import model.type.BoolType;
@@ -9,8 +8,9 @@ import model.type.RefType;
 import model.type.StringType;
 import model.value.BoolValue;
 import model.value.IntValue;
-import model.value.RefValue;
 import model.value.StringValue;
+
+import java.util.List;
 
 public class Examples {
 
@@ -169,4 +169,9 @@ public class Examples {
                             new PrintStmt(new VarExp("v")),
                             new PrintStmt(new ArithExp(ArithOp.ADD, new ValueExp(new BoolValue(true)), new ValueExp(new IntValue(1))))));
 
+    public static List<IStmt> all() {
+        List<IStmt> programs = List.of(Examples.EX1, Examples.EX2, Examples.EX3, Examples.EX4, Examples.EX5, Examples.EX6, Examples.EX7, Examples.EX8, Examples.EX9, Examples.EX10, Examples.EX11,
+                Examples.EX12, Examples.EX13, Examples.EX14, Examples.EX15, Examples.EX16, Examples.EX17, Examples.EX18);
+        return programs;
+    }
 }

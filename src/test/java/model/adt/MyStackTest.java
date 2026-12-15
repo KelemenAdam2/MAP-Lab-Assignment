@@ -4,6 +4,8 @@ import exceptions.ADTException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class MyStackTest {
@@ -47,6 +49,13 @@ class MyStackTest {
         stack.push(3);
 
         assertEquals(3, stack.toList().getFirst());
+    }
+
+    @Test
+    void toListReturnsElementsTopFirst() {
+        stack.push(1);
+        stack.push(2);
+        assertEquals(List.of(2, 1), stack.toList());
     }
 
 }

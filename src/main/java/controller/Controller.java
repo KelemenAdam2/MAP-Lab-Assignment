@@ -9,11 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
 import static controller.GarbageCollector.getAddrFromSymTable;
@@ -23,6 +19,9 @@ public class Controller {
     private final IRepository repo;
     private final boolean displayFlag;
     private ExecutorService executor;
+    private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
+
+    public void addChangeListener(Runnable listener) { listeners.add(listener); }
 
     public Controller(IRepository repo, boolean displayFlag) {
         this.repo = repo;
@@ -59,6 +58,7 @@ public class Controller {
             display(prg);
         }
         repo.setPrgList(prgList);
+        listeners.forEach(Runnable::run);
     }
 
     public void allStep() throws MyException, InterruptedException {
@@ -85,5 +85,33 @@ public class Controller {
 
     private void display(PrgState state) {
         if (displayFlag) System.out.println(state);
+    }
+
+    public boolean runOneRound() throws MyException, InterruptedException {
+        if (executor == null)
+            executor = Executors.newFixedThreadPool(2); // created at the first round
+        List<PrgState> prgList = removeCompletedPrg(repo.getPrgList());
+        if (prgList.isEmpty()) { // nothing left to execute
+            shutdown();
+            return false;
+        }
+        try {
+            collectGarbage(prgList); // as in allStep
+            oneStepForAllPrg(prgList); // sets the new list in repo
+            return true;
+        } catch (MyException | InterruptedException e) {
+            shutdown(); // the program cannot go on
+            throw e;
+        }
+    }
+    public boolean isFinished() {
+        return removeCompletedPrg(repo.getPrgList()).isEmpty();
+    }
+    public List<PrgState> getPrgList() { return repo.getPrgList(); } // for the view
+    public void shutdown() {
+        if (executor != null) {
+            executor.shutdownNow();
+            executor = null;
+        }
     }
 }
